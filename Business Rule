@@ -1,0 +1,26 @@
+(function executeRule(current, previous) {
+   
+    var SPECIFIC_CAT_ITEM = "e2e53a06c35132108d41b1fdd4013174";  
+
+    if (current.cat_item != SPECIFIC_CAT_ITEM) {
+        return; // stop execution
+    }
+    // Copy attachment from RITM to the Data Source
+    var attach = new GlideSysAttachment();
+    var attachCopy = attach.copy(
+        "sc_req_item",
+        current.getUniqueValue(),
+        "sys_data_source",
+        "f8be5b5bc35132108d41b1fdd40131df"
+    );
+
+    if (attachCopy) {
+
+        // Trigger the scheduled import set
+        var rec = new GlideRecord("scheduled_import_set");
+        if (rec.get("42f45533c391b2108d41b1fdd40131f2")) {
+            gs.executeNow(rec);
+        }
+    }
+
+})(current, previous);
